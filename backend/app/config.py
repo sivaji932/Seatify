@@ -14,7 +14,7 @@ def _normalize_database_url(raw_url: str) -> str:
 
 
 DATABASE_URL = _normalize_database_url(
-    os.getenv("DATABASE_URL", "postgresql+psycopg://postgres:sivaji1331@localhost:5432/seatify")
+    os.getenv("DATABASE_URL", "postgresql+psycopg://postgres:postgres@localhost:5432/seatify")
 )
 HOLD_TTL_SECONDS = int(os.getenv("HOLD_TTL_SECONDS", "120"))
 SWEEP_INTERVAL_SECONDS = int(os.getenv("SWEEP_INTERVAL_SECONDS", "15"))
