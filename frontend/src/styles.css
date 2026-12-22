@@ -648,6 +648,17 @@ button {
   border-color: var(--seat-selected-bg);
 }
 
+.readonly-value {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 14px;
+  color: #374151;
+}
+
 .form-row-2 {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

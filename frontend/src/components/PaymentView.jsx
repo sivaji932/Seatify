@@ -14,10 +14,6 @@ export default function PaymentView({
   onSubmitPayment,
   onBackToSeats,
 }) {
-  const [name, setName] = useState('Demo User');
-  const [cardNumber, setCardNumber] = useState('4242 4242 4242 4242');
-  const [expiry, setExpiry] = useState('12/29');
-  const [cvv, setCvv] = useState('123');
   const [processing, setProcessing] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -58,49 +54,29 @@ export default function PaymentView({
         </div>
 
         <p className="demo-inline-note">
-          No real charge will be made. Submit the form below to confirm your seats.
+          No real charge will be made. Submit below to confirm your seats.
         </p>
 
         <form onSubmit={handleSubmit} className="payment-form">
-          <label className="form-field">
+          <div className="form-field">
             <span>Name on card</span>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </label>
+            <div className="readonly-value">Demo User</div>
+          </div>
 
-          <label className="form-field">
+          <div className="form-field">
             <span>Card number (dummy)</span>
-            <input
-              type="text"
-              value={cardNumber}
-              onChange={(e) => setCardNumber(e.target.value)}
-              required
-            />
-          </label>
+            <div className="readonly-value">4242 4242 4242 4242</div>
+          </div>
 
           <div className="form-row-2">
-            <label className="form-field">
+            <div className="form-field">
               <span>Expiry</span>
-              <input
-                type="text"
-                value={expiry}
-                onChange={(e) => setExpiry(e.target.value)}
-                required
-              />
-            </label>
-            <label className="form-field">
+              <div className="readonly-value">12/29</div>
+            </div>
+            <div className="form-field">
               <span>CVV</span>
-              <input
-                type="text"
-                value={cvv}
-                onChange={(e) => setCvv(e.target.value)}
-                required
-              />
-            </label>
+              <div className="readonly-value">123</div>
+            </div>
           </div>
 
           <button
