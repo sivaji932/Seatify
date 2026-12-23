@@ -158,7 +158,7 @@ export default function App() {
       const snapshot = await fetchSeats();
       applySeatSnapshot(snapshot);
     } catch {
-      setConflictMessage('Unable to reach backend server. Make sure FastAPI is running.');
+      setConflictMessage('Please wait for a few seconds, Server is initializing...');
     } finally {
       setLoading(false);
     }
