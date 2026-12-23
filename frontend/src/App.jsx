@@ -158,7 +158,7 @@ export default function App() {
       const snapshot = await fetchSeats();
       applySeatSnapshot(snapshot);
     } catch {
-      setConflictMessage('Please wait for a few seconds, Server is initializing...');
+      setConflictMessage('Please wait for a few seconds, server is initializing or refresh the page...');
     } finally {
       setLoading(false);
     }
