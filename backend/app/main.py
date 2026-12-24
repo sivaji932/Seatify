@@ -12,7 +12,12 @@ from sqlalchemy.orm import Session
 from .config import CORS_ORIGINS, HOLD_TTL_SECONDS
 from .database import Base, SessionLocal, engine, get_db
 from .models import Booking, Hold, Seat
-from .scheduler import build_seats_snapshot, create_scheduler, get_next_reset_at
+from .scheduler import (
+    build_seats_snapshot,
+    create_scheduler,
+    ensure_reset_if_due,
+    get_next_reset_at,
+)
 from .schemas import (
     CancelHoldResponse,
     ConfirmHoldResponse,
@@ -32,6 +37,7 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         seed_seats(db)
+        ensure_reset_if_due(db)
 
     scheduler = create_scheduler()
     scheduler.start()
@@ -59,6 +65,7 @@ def health_check():
 
 @app.get("/seats", response_model=SeatsSnapshotOut)
 def get_seats(db: Session = Depends(get_db)):
+    ensure_reset_if_due(db)
     snapshot = build_seats_snapshot(db)
     return snapshot
 

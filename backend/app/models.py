@@ -73,3 +73,14 @@ class Booking(Base):
 
     # Hard database-level guarantee: a seat can never be booked twice.
     __table_args__ = (UniqueConstraint("seat_id", name="uq_bookings_seat_id"),)
+
+
+class AppMeta(Base):
+    """Single-row table (id=1) tracking persistent demo metadata across restarts."""
+
+    __tablename__ = "app_meta"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    last_reset_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

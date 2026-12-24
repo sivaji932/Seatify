@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from .config import RESET_INTERVAL_HOURS, RESET_MINUTE_UTC, SWEEP_INTERVAL_SECONDS
 from .database import SessionLocal
-from .models import Booking, Hold, Seat
+from .models import AppMeta, Booking, Hold, Seat
 from .state import assert_transition, effective_status
 from .ws import manager
 
@@ -108,17 +108,61 @@ async def sweep_expired_holds() -> None:
         await manager.broadcast(snapshot)
 
 
+def get_last_reset_slot(now: datetime | None = None) -> datetime:
+    """Return the most recent scheduled UTC reset boundary <= now."""
+    current = now or datetime.now(timezone.utc)
+    base = current.replace(hour=0, minute=RESET_MINUTE_UTC, second=0, microsecond=0)
+    slot_hour = (current.hour // RESET_INTERVAL_HOURS) * RESET_INTERVAL_HOURS
+    slot = base + timedelta(hours=slot_hour)
+    if slot > current:
+        slot -= timedelta(hours=RESET_INTERVAL_HOURS)
+    return slot
+
+
+def perform_full_reset(db: Session, now: datetime | None = None) -> None:
+    """Clear bookings/holds, reset all seats to AVAILABLE, and record last_reset_at."""
+    timestamp = now or datetime.now(timezone.utc)
+    db.execute(delete(Booking))
+    seats = db.scalars(select(Seat).order_by(Seat.id).with_for_update()).all()
+    for seat in seats:
+        seat.status = "AVAILABLE"
+        seat.held_until = None
+        seat.hold_id = None
+    db.execute(delete(Hold))
+
+    meta = db.scalars(select(AppMeta).where(AppMeta.id == 1).with_for_update()).first()
+    if meta is None:
+        db.add(AppMeta(id=1, last_reset_at=timestamp))
+    else:
+        meta.last_reset_at = timestamp
+    db.commit()
+
+
+def ensure_reset_if_due(db: Session) -> bool:
+    """
+    Lazy reset guard for sleeping hosts (e.g. Render free tier).
+    If a scheduled UTC reset boundary passed since last_reset_at, reset now.
+    """
+    now = datetime.now(timezone.utc)
+    last_slot = get_last_reset_slot(now)
+
+    meta = db.scalars(select(AppMeta).where(AppMeta.id == 1).with_for_update()).first()
+    if meta is None:
+        db.add(AppMeta(id=1, last_reset_at=now))
+        db.commit()
+        return False
+
+    if meta.last_reset_at < last_slot:
+        perform_full_reset(db, now)
+        return True
+
+    return False
+
+
 async def daily_full_reset() -> None:
     """Reset all seats to AVAILABLE and clear all bookings and holds."""
     with SessionLocal() as db:
-        db.execute(delete(Booking))
-        seats = db.scalars(select(Seat).order_by(Seat.id).with_for_update()).all()
-        for seat in seats:
-            seat.status = "AVAILABLE"
-            seat.held_until = None
-            seat.hold_id = None
-        db.execute(delete(Hold))
-        db.commit()
+        perform_full_reset(db)
         snapshot = build_seats_snapshot(db, event_type="full_reset")
 
     await manager.broadcast(snapshot)
