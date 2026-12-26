@@ -336,7 +336,7 @@ export default function App() {
       {loading ? (
         <main className="center-view">
           <div className="spinner" />
-          <p className="loading-text">Loading seat map...</p>
+          <p className="loading-text">Please wait...Loading seat map from server</p>
         </main>
       ) : view === 'map' ? (
         <>
